@@ -2,7 +2,7 @@
 
 App personal para registrar comidas, calorías, macros, agua y peso. Funciona sin cuenta y guarda los datos en el teléfono.
 
-- Escáner de códigos de barras (foto) con búsqueda en Open Food Facts.
+- Escáner de códigos de barras con la cámara en vivo (o con una foto) y búsqueda en Open Food Facts.
 - Alimentos propios guardados con su código.
 - Respaldo de datos en texto desde la pestaña Perfil.
 

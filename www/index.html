@@ -8,23 +8,24 @@
 <style>
 /* Layout: una sola columna de teléfono (máx 560px): resumen del día arriba, comidas debajo, barra de pestañas fija abajo. */
 :root{
-  --bg:#F2F4F1; --surface:#FFFFFF; --ink:#17211D; --muted:#5B6862; --line:#DCE2DD;
-  --accent:#0E7C66; --accent-ink:#FFFFFF; --accent-soft:#DDF0EA; --warn:#C2410C;
-  --p:#3B6FD9; --c:#B7791F; --f:#B83280;
+  --bg:#F3F3F3; --surface:#FFFFFF; --ink:#111111; --muted:#666666; --line:#DCDCDC;
+  --accent:#111111; --accent-ink:#FFFFFF; --accent-soft:#E9E9E9; --warn:#7A7A7A;
+  --p:#111111; --c:#6E6E6E; --f:#B4B4B4;
   --font-head:'Space Grotesk',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F1613; --surface:#17211D; --ink:#E8EFEB; --muted:#9AA9A2; --line:#293630;
-    --accent:#3DC9A6; --accent-ink:#06251D; --accent-soft:#16352D; --warn:#FB923C;
-    --p:#7AA2F7; --c:#E9B949; --f:#E58BB9; color-scheme:dark;
+    --bg:#000000; --surface:#131313; --ink:#F2F2F2; --muted:#A0A0A0; --line:#2C2C2C;
+    --accent:#F2F2F2; --accent-ink:#000000; --accent-soft:#242424; --warn:#8C8C8C;
+    --p:#F2F2F2; --c:#9A9A9A; --f:#5C5C5C; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F1613; --surface:#17211D; --ink:#E8EFEB; --muted:#9AA9A2; --line:#293630;
-  --accent:#3DC9A6; --accent-ink:#06251D; --accent-soft:#16352D; --warn:#FB923C;
-  --p:#7AA2F7; --c:#E9B949; --f:#E58BB9; color-scheme:dark;
+  --bg:#000000; --surface:#131313; --ink:#F2F2F2; --muted:#A0A0A0; --line:#2C2C2C;
+  --accent:#F2F2F2; --accent-ink:#000000; --accent-soft:#242424; --warn:#8C8C8C;
+  --p:#F2F2F2; --c:#9A9A9A; --f:#5C5C5C; color-scheme:dark;
 }
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 html{color-scheme:light dark}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
@@ -44,7 +45,6 @@ button{cursor:pointer}
 .top .when div{font-size:13px;color:var(--muted)}
 .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
 .icon-btn svg{width:20px;height:20px}
-.chip{align-self:center;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .summary{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
@@ -123,6 +123,14 @@ nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent
 .sheet .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between}
 .sheet .hd h2{font-size:18px}
+#scanner{position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#scanner .vw{position:relative;width:100%;max-width:560px;aspect-ratio:3/4;max-height:62vh;border-radius:14px;overflow:hidden;background:#111}
+#scanner video{width:100%;height:100%;object-fit:cover;display:block}
+#scanner .frame{position:absolute;left:8%;right:8%;top:34%;bottom:34%;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.45)}
+#scanner p{margin:0;text-align:center}
+#scanner .btn{background:#fff;color:#000;border-color:#fff}
+#scanner .btn.ghost{background:transparent;color:#fff}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90%;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
@@ -136,7 +144,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent
 <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<input type="file" id="scan-file" accept="image/*" capture="environment" hidden>
+<input type="file" id="scan-file" accept="image/*" hidden>
+<div id="scanner" hidden></div>
 <script src="vendor/zxing.min.js"></script>
 
 <script>
@@ -146,7 +155,7 @@ const OBJ=[['lose','Bajar de peso'],['maintain','Mantener'],['gain','Subir de pe
 const DEFAULT_GOALS={kcal:2000,p:120,c:230,f:65};
 
 let S={profile:null,foods:[],days:{}};
-let col=null, loaded=false, storageNote='Cargando…';
+let storageNote='';
 let tab='hoy', date=dkey(new Date()), sheet=null;
 const app=document.getElementById('app');
 
@@ -168,11 +177,7 @@ function totals(k){const t={kcal:0,p:0,c:0,f:0};for(const e of dayOf(k).entries|
 function goals(){const p=S.profile;return p&&p.kcal?{kcal:p.kcal,p:p.p||0,c:p.c||0,f:p.f||0}:DEFAULT_GOALS}
 
 /* ---------- persistencia ---------- */
-const queue={};
-function persist(id,data){
-  if(!col){try{localStorage.setItem('cal:'+id,JSON.stringify(data))}catch(e){}return}
-  queue[id]=(queue[id]||Promise.resolve()).then(()=>col.doc(id).set(data)).catch(e=>toast('No se pudo guardar ('+((e&&e.code)||'error')+')'));
-}
+function persist(id,data){try{localStorage.setItem('cal:'+id,JSON.stringify(data))}catch(e){toast('No se pudo guardar. Revisa el espacio del teléfono.')}}
 function putDay(k,fn){const d=clone(dayOf(k));d.entries=d.entries||[];fn(d);S.days[k]=d;persist('day-'+k,d);render()}
 function putFoods(fn){const a=clone(S.foods);fn(a);S.foods=a;persist('foods',{items:a});render()}
 function putProfile(p){S.profile=p;persist('profile',p);render()}
@@ -182,7 +187,7 @@ function init(){
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
     if(k.indexOf('cal:')!==0)continue;const id2=k.slice(4),x=JSON.parse(localStorage.getItem(k));
     if(id2==='profile')S.profile=x;else if(id2==='foods')S.foods=x.items||[];else if(id2.indexOf('day-')===0)S.days[id2.slice(4)]=x}}catch(e){}
-  loaded=true;render();
+  render();
 }
 
 /* ---------- vistas ---------- */
@@ -194,12 +199,10 @@ const ICON={
 };
 const TABS=[['hoy','Hoy'],['alimentos','Alimentos'],['progreso','Progreso'],['perfil','Perfil']];
 
-function render(mode){
-  const a=document.activeElement;
-  if(mode==='soft'&&a&&app.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
+function render(){
   $('tabs').innerHTML=TABS.map(t=>'<button data-a="tab" data-t="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[t[0]]+'</svg>'+t[1]+'</button>').join('');
   const v={hoy:vHoy,alimentos:vAlimentos,progreso:vProgreso,perfil:vPerfil}[tab]();
-  app.innerHTML=(loaded?'':'<span class="chip">Cargando tus datos…</span>')+v;
+  app.innerHTML=v;
 }
 
 function vHoy(){
@@ -211,7 +214,7 @@ function vHoy(){
    +'<div class="when"><h1>'+esc(dateLabel(date))+'</h1><div>'+esc(dateSub(date))+'</div></div>'
    +'<button class="icon-btn" data-a="next" aria-label="Día siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>';
   if(date!==dkey(new Date()))h+='<button class="btn small-btn" data-a="today" style="align-self:center">Ir a hoy</button>';
-  if(!S.profile&&loaded)h+='<div class="card"><b>Define tu meta diaria</b><p class="muted small" style="margin:4px 0 10px">Ahora se usa una meta de ejemplo de 2 000 kcal. En Perfil la calculas con tus datos.</p><button class="btn primary" data-a="tab" data-t="perfil">Configurar mi meta</button></div>';
+  if(!S.profile)h+='<div class="card"><b>Define tu meta diaria</b><p class="muted small" style="margin:4px 0 10px">Ahora se usa una meta de ejemplo de 2 000 kcal. En Perfil la calculas con tus datos.</p><button class="btn primary" data-a="tab" data-t="perfil">Configurar mi meta</button></div>';
   h+='<div class="card summary"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg)" stroke-width="12"/>'
    +'<circle cx="60" cy="60" r="52" fill="none" stroke="'+(over?'var(--warn)':'var(--accent)')+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct)).toFixed(1)+'"/></svg>'
    +'<div class="mid"><b class="num">'+fmt(Math.abs(left))+'</b><span>'+(over?'kcal de más':'kcal restantes')+'</span></div></div>'
@@ -340,7 +343,7 @@ function suggest(p){
 }
 function readProfile(){return{sex:$('pf-sex').value,age:num($('pf-age').value),height:num($('pf-height').value),weight:num($('pf-weight').value),act:parseFloat($('pf-act').value),obj:$('pf-obj').value,kcal:Math.round(num($('pf-kcal').value)),p:Math.round(num($('pf-p').value)),c:Math.round(num($('pf-c').value)),f:Math.round(num($('pf-f').value))}}
 
-function act(a,ds,el){
+function act(a,ds){
   switch(a){
     case 'tab':tab=ds.t;render();window.scrollTo(0,0);break;
     case 'prev':date=shift(date,-1);render();break;
@@ -374,8 +377,10 @@ function act(a,ds,el){
       if(S.profile)persist('profile',S.profile);persist('foods',{items:S.foods});Object.keys(S.days).forEach(k=>persist('day-'+k,S.days[k]));
       render();toast('Respaldo restaurado');break}
     case 'lookupfield':{const c=cleanCode($('f-code').value);if(!c){toast('Escribe o escanea un código primero');return}fillFromOff(c);break}
-    case 'scanadd':scanCtx='add';$('scan-file').click();break;
-    case 'scanfield':scanCtx='field';$('scan-file').click();break;
+    case 'scanadd':startScan('add');break;
+    case 'scanfield':startScan('field');break;
+    case 'scanpick':stopScan();$('scan-file').click();break;
+    case 'scanstop':stopScan();break;
     case 'newfood':sheet={kind:'food',id:null};renderSheet();break;
     case 'editfood':sheet={kind:'food',id:ds.id};renderSheet();break;
     case 'savefood':{
@@ -394,9 +399,9 @@ function act(a,ds,el){
       putProfile(p);toast('Meta guardada');break}
   }
 }
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el.dataset,el)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el.dataset)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){$('flist').innerHTML=foodList(e.target.value)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scanner').hidden)stopScan();else if(sheet)closeSheet()}});
 /* ---------- Open Food Facts ---------- */
 async function offLookup(code){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
@@ -446,17 +451,48 @@ async function decodeBarcode(file){
   }catch(e){}finally{URL.revokeObjectURL(url)}
   return null;
 }
+async function handleCode(code){
+  if(scanCtx==='field'){const i=$('f-code');if(i){i.value=code;fillFromOff(code)}return}
+  if(!sheet||sheet.kind!=='add')return;
+  const food=S.foods.find(x=>sameCode(x.code,code));
+  if(food){sheet.mode='foods';renderSheet();const q=$('q');if(q){q.value=food.name;$('flist').innerHTML=foodList(food.name)}toast('Encontrado: '+food.name+'. Pon las porciones y agrega.');return}
+  toast('Código nuevo. Buscando en Open Food Facts…');
+  const o=await offLookup(code);
+  if(!sheet||sheet.kind!=='add')return;
+  sheet.mode='manual';sheet.code=code;sheet.prefill=o;renderSheet();
+  const sv=$('m-save');if(sv)sv.checked=true;
+  toast(o?'Producto encontrado. Revisa los datos y guarda.':'No lo encontré o no hay internet. Escribe los datos de la etiqueta; así lo reconoce la próxima vez.');
+}
+/* cámara en vivo */
+let reader=null;
+function stopScan(){
+  try{if(reader)reader.reset()}catch(e){}
+  reader=null;const b=$('scanner');b.hidden=true;b.innerHTML='';
+}
+async function startScan(ctx){
+  scanCtx=ctx;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.ZXing){$('scan-file').click();return}
+  const b=$('scanner');
+  b.innerHTML='<div class="vw"><video id="sv" playsinline muted></video><div class="frame"></div></div><p>Apunta al código de barras y mantén el teléfono firme</p><div class="btns"><button class="btn" data-a="scanpick">Elegir foto</button><button class="btn ghost" data-a="scanstop">Cerrar</button></div>';
+  b.hidden=false;
+  try{
+    const Z=ZXing,hints=new Map();
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);
+    const rd=reader=new Z.BrowserMultiFormatReader(hints,250);
+    await rd.decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},'sv',res=>{
+      if(!res||reader!==rd)return;
+      const code=cleanCode(res.getText())||res.getText();
+      stopScan();if(navigator.vibrate)navigator.vibrate(60);handleCode(code);
+    });
+  }catch(e){stopScan();toast('No pude abrir la cámara. Elige una foto.');$('scan-file').click()}
+}
 document.addEventListener('change',async e=>{
   if(e.target.id!=='scan-file')return;
   const f=e.target.files[0];e.target.value='';if(!f)return;
   toast('Leyendo código…');
   const code=await decodeBarcode(f);
   if(!code){toast('No pude leer el código. Acércate, enfoca bien o escríbelo a mano.');return}
-  if(scanCtx==='field'){const i=$('f-code');if(i){i.value=code;fillFromOff(code)}return}
-  if(!sheet||sheet.kind!=='add')return;
-  const food=S.foods.find(x=>sameCode(x.code,code));
-  if(food){sheet.mode='foods';renderSheet();const q=$('q');if(q){q.value=food.name;$('flist').innerHTML=foodList(food.name)}toast('Encontrado: '+food.name+'. Pon las porciones y agrega.')}
-  else{toast('Código nuevo. Buscando en Open Food Facts…');const o=await offLookup(code);if(!sheet||sheet.kind!=='add')return;sheet.mode='manual';sheet.code=code;sheet.prefill=o;renderSheet();const sv=$('m-save');if(sv)sv.checked=true;toast(o?'Producto encontrado. Revisa los datos y guarda.':'No lo encontré o no hay internet. Escribe los datos de la etiqueta; así lo reconoce la próxima vez.')}
+  handleCode(code);
 });
 init();
 </script>
