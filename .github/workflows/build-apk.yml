@@ -30,7 +30,9 @@ jobs:
 
       - name: Crear proyecto Android
         run: |
+          sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
           npx cap add android
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           # Permisos: cámara para escanear y notificaciones para los recordatorios
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           # Ícono propio

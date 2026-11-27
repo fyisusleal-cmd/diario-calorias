@@ -159,6 +159,7 @@ const INT=[[3.5,'Ligera (caminar, yoga)'],[5.5,'Moderada (pesas, bici, nadar)'],
 const OBJS=[['def','Déficit'],['rec','Recomposición'],['vol','Volumen'],['man','Mantener']];
 const SPDS=[['lento','Lento'],['normal','Normal'],['rapido','Rápido']];
 const REM_DEFAULT={meals:false,water:false,t1:'09:00',t2:'14:00',t3:'20:00'};
+const APP_BUILD='__BUILD__',REPO='fyisusleal-cmd/diario-calorias';
 /* nombre, porción, kcal, P, C, G, fibra, azúcar, sodio(mg). Valores promedio aproximados. */
 const CATALOG=[
 ['Tortilla de maíz','1 pieza (30 g)',62,1.6,12.9,0.8,1.4,0.1,8],['Tortilla de harina','1 pieza (45 g)',140,3.5,23,3.5,1.2,1,310],
@@ -212,7 +213,7 @@ const entryLabel=e=>{const q=e.q||1,sv=e.sv!=null?e.sv:(e.qty||'');return q===1?
 
 /* ================= estado y guardado ================= */
 let S={profile:null,foods:[],days:{},settings:null};
-let tab='hoy',date=todayKey(),sheet=null,scanCtx=null,reader=null,CS=null;
+let tab='hoy',date=todayKey(),sheet=null,scanCtx=null,reader=null,CS=null,upd=null;
 const app=$('app');
 const dayOf=k=>S.days[k]||{entries:[],water:0,weight:null};
 const totals=k=>sumN(dayOf(k).entries||[]);
@@ -327,6 +328,7 @@ function vHoy(){
    <div class="when"><h1>${esc(dateLabel(date))}</h1><div>${esc(dateSub(date))}</div></div>
    <button class="icon-btn" data-a="next" aria-label="Día siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
    <div class="rowc">${date!==todayKey()?'<button class="btn small-btn" data-a="today">Ir a hoy</button>':''}<button class="btn small-btn" data-a="copy">Copiar de otro día</button></div>`;
+  if(upd)h+=`<div class="card stack"><div><b>Hay una versión nueva (${esc(upd.tag)})</b><p class="muted small" style="margin:4px 0 0">Descárgala y ábrela. Android te preguntará si quieres actualizar y tus datos se conservan.</p></div><div class="btns"><button class="btn primary" data-a="update">Descargar actualización</button><button class="btn" data-a="dismissupd">Más tarde</button></div></div>`;
   if(!S.profile)h+='<div class="card"><b>Define tu meta diaria</b><p class="muted small" style="margin:4px 0 10px">Ahora se usa una meta de ejemplo de 2 000 kcal. En Perfil la calculas con tus datos y tu objetivo.</p><button class="btn primary" data-a="tab" data-t="perfil">Calcular mi meta</button></div>';
   h+=`<div class="card summary"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg)" stroke-width="12"/>
    <circle cx="60" cy="60" r="52" fill="none" stroke="${over?'var(--warn)':'var(--accent)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}"/></svg>
@@ -437,6 +439,7 @@ function vPerfil(){
    <label class="ck"><input type="checkbox" id="rm-water"${rm.water?' checked':''}> Recordarme tomar agua cada 2 horas (de 10:00 a 20:00)</label></section>`;
   h+=`<section class="card stack"><h2 class="sec">Respaldo</h2><span class="muted small">Guarda tus datos en un archivo. Puedes enviarlo a tu correo, WhatsApp o Drive, y restaurarlo si cambias de teléfono o reinstalas la app.</span>
    <div class="btns"><button class="btn" data-a="export">Guardar respaldo</button><button class="btn" data-a="import">Restaurar respaldo</button></div></section>
+   <section class="card stack"><h2 class="sec">Versión</h2><span class="muted small">Instalada: ${/^\d+$/.test(APP_BUILD)?'1.0.'+APP_BUILD:'de pruebas'}</span><button class="btn" data-a="checkupd">Buscar actualización</button></section>
    <p class="muted small" style="margin:0">Tus datos se guardan en este teléfono. Si desinstalas la app se borran, así que haz un respaldo de vez en cuando.</p>`;
   return h;
 }
@@ -621,6 +624,9 @@ function act(a,ds){
     case 'savemanual':{
       const v=id=>Math.round(num($(id).value));if(!v('pf-kcal')){toast('Escribe tus calorías diarias');return}
       putProfile(Object.assign({},S.profile||{},calcInputs(),{kcal:v('pf-kcal'),p:v('pf-p'),c:v('pf-c'),f:v('pf-f'),fib:v('pf-fib')}));toast('Meta guardada');break}
+    case 'update':openUpdate();break;
+    case 'dismissupd':upd=null;render();break;
+    case 'checkupd':checkUpdate(true);break;
     case 'export':exportBackup();break;
     case 'import':$('bk-file').click();break;
     case 'lookupfield':{const c=cleanCode($('f-code').value);if(!c){toast('Escribe o escanea un código primero');return}fillFromOff(c);break}
@@ -653,6 +659,24 @@ document.addEventListener('change',async e=>{
   else if(id.indexOf('rm-')===0)saveReminders();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scanner').hidden)stopScan();else if(sheet)closeSheet()}});
+
+/* ================= actualizaciones ================= */
+async function checkUpdate(manual){
+  const cur=parseInt(APP_BUILD,10);
+  if(!cur){if(manual)toast('Esta es una versión de pruebas');return}
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{signal:ctl.signal});
+    if(!r.ok)throw new Error('http');
+    const j=await r.json(),n=parseInt(String(j.tag_name).split('.').pop(),10),a=(j.assets||[]).find(x=>/\.apk$/.test(x.name));
+    if(n>cur&&a){upd={tag:j.tag_name,url:a.browser_download_url};render();if(manual)toast('Hay una versión nueva')}
+    else if(manual)toast('Ya tienes la última versión')
+  }catch(e){if(manual)toast('No pude buscar actualizaciones. Revisa tu internet.')}finally{clearTimeout(t)}
+}
+async function openUpdate(){
+  const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;
+  try{if(B)await B.open({url:upd.url});else window.open(upd.url,'_blank')}catch(e){window.open(upd.url,'_blank')}
+}
 
 /* ================= respaldo ================= */
 async function exportBackup(){
@@ -783,7 +807,7 @@ async function startScan(ctx){
   }catch(e){stopScan();toast('No pude abrir la cámara. Elige una foto.');$('scan-file').click()}
 }
 
-loadAll();render();applyReminders();
+loadAll();render();applyReminders();checkUpdate(false);
 </script>
 </body>
 </html>
