@@ -212,7 +212,7 @@ const sumN=l=>{const t=nz();l.forEach(o=>NK.forEach(k=>t[k]+=Number(o[k])||0));r
 const entryLabel=e=>{const q=e.q||1,sv=e.sv!=null?e.sv:(e.qty||'');return q===1?sv:(r1(q)+' × '+(sv||'porción'))};
 
 /* ================= estado y guardado ================= */
-let S={profile:null,foods:[],days:{},settings:null};
+let S={profile:null,foods:[],days:{},settings:null,meta:{}};
 let tab='hoy',date=todayKey(),sheet=null,scanCtx=null,reader=null,CS=null,upd=null;
 const app=$('app');
 const dayOf=k=>S.days[k]||{entries:[],water:0,weight:null};
@@ -225,10 +225,11 @@ function putDay(k,fn){const d=clone(dayOf(k));d.entries=d.entries||[];fn(d);S.da
 function putFoods(fn){const a=clone(S.foods);fn(a);S.foods=a;persist('foods',{items:a});render()}
 function putProfile(p){S.profile=p;persist('profile',p);render()}
 function putSettings(s){S.settings=s;persist('settings',s)}
+function putMeta(patch){S.meta=Object.assign({},S.meta,patch);persist('meta',S.meta)}
 function loadAll(){
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('cal:')!==0)continue;
     const id=k.slice(4),x=JSON.parse(localStorage.getItem(k));
-    if(id==='profile')S.profile=x;else if(id==='foods')S.foods=x.items||[];else if(id==='settings')S.settings=x;
+    if(id==='profile')S.profile=x;else if(id==='foods')S.foods=x.items||[];else if(id==='settings')S.settings=x;else if(id==='meta')S.meta=x||{};
     else if(id.indexOf('day-')===0)S.days[id.slice(4)]=x}}catch(e){}
 }
 function recents(){
@@ -328,7 +329,8 @@ function vHoy(){
    <div class="when"><h1>${esc(dateLabel(date))}</h1><div>${esc(dateSub(date))}</div></div>
    <button class="icon-btn" data-a="next" aria-label="Día siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
    <div class="rowc">${date!==todayKey()?'<button class="btn small-btn" data-a="today">Ir a hoy</button>':''}<button class="btn small-btn" data-a="copy">Copiar de otro día</button></div>`;
-  if(upd)h+=`<div class="card stack"><div><b>Hay una versión nueva (${esc(upd.tag)})</b><p class="muted small" style="margin:4px 0 0">Descárgala y ábrela. Android te preguntará si quieres actualizar y tus datos se conservan.</p></div><div class="btns"><button class="btn primary" data-a="update">Descargar actualización</button><button class="btn" data-a="dismissupd">Más tarde</button></div></div>`;
+  if(upd)h+=`<div class="card stack"><div><b>Hay una versión nueva (${esc(upd.tag)})</b><p class="muted small" style="margin:4px 0 0">Descárgala y ábrela. Android te preguntará si quieres actualizar y tus datos se conservan. Si quieres, guarda un respaldo antes.</p></div><div class="btns"><button class="btn" data-a="export">Guardar respaldo</button><button class="btn primary" data-a="update">Descargar actualización</button><button class="btn" data-a="dismissupd">Más tarde</button></div></div>`;
+  if(Object.keys(S.days).length>=3&&Date.now()-Math.max(S.meta.lastBackup||0,S.meta.snooze||0)>14*864e5)h+=`<div class="card stack"><div><b>Protege tu progreso</b><p class="muted small" style="margin:4px 0 0">Hace tiempo que no guardas un respaldo. Con el archivo puedes recuperar todo si cambias de teléfono o reinstalas la app.</p></div><div class="btns"><button class="btn primary" data-a="export">Guardar respaldo</button><button class="btn" data-a="dismissbk">Más tarde</button></div></div>`;
   if(!S.profile)h+='<div class="card"><b>Define tu meta diaria</b><p class="muted small" style="margin:4px 0 10px">Ahora se usa una meta de ejemplo de 2 000 kcal. En Perfil la calculas con tus datos y tu objetivo.</p><button class="btn primary" data-a="tab" data-t="perfil">Calcular mi meta</button></div>';
   h+=`<div class="card summary"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg)" stroke-width="12"/>
    <circle cx="60" cy="60" r="52" fill="none" stroke="${over?'var(--warn)':'var(--accent)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}"/></svg>
@@ -438,6 +440,7 @@ function vPerfil(){
    <div class="grid3"><label class="f">Desayuno<input type="time" id="rm-t1" value="${esc(rm.t1)}"></label><label class="f">Comida<input type="time" id="rm-t2" value="${esc(rm.t2)}"></label><label class="f">Cena<input type="time" id="rm-t3" value="${esc(rm.t3)}"></label></div>
    <label class="ck"><input type="checkbox" id="rm-water"${rm.water?' checked':''}> Recordarme tomar agua cada 2 horas (de 10:00 a 20:00)</label></section>`;
   h+=`<section class="card stack"><h2 class="sec">Respaldo</h2><span class="muted small">Guarda tus datos en un archivo. Puedes enviarlo a tu correo, WhatsApp o Drive, y restaurarlo si cambias de teléfono o reinstalas la app.</span>
+   <span class="muted small">${S.meta.lastBackup?'Último respaldo: '+esc(new Date(S.meta.lastBackup).toLocaleDateString('es-MX',{day:'numeric',month:'long'})):'Aún no has guardado un respaldo.'}</span>
    <div class="btns"><button class="btn" data-a="export">Guardar respaldo</button><button class="btn" data-a="import">Restaurar respaldo</button></div></section>
    <section class="card stack"><h2 class="sec">Versión</h2><span class="muted small">Instalada: ${/^\d+$/.test(APP_BUILD)?'1.0.'+APP_BUILD:'de pruebas'}</span><button class="btn" data-a="checkupd">Buscar actualización</button></section>
    <p class="muted small" style="margin:0">Tus datos se guardan en este teléfono. Si desinstalas la app se borran, así que haz un respaldo de vez en cuando.</p>`;
@@ -627,6 +630,7 @@ function act(a,ds){
     case 'update':openUpdate();break;
     case 'dismissupd':upd=null;render();break;
     case 'checkupd':checkUpdate(true);break;
+    case 'dismissbk':putMeta({snooze:Date.now()});render();break;
     case 'export':exportBackup();break;
     case 'import':$('bk-file').click();break;
     case 'lookupfield':{const c=cleanCode($('f-code').value);if(!c){toast('Escribe o escanea un código primero');return}fillFromOff(c);break}
@@ -685,10 +689,10 @@ async function exportBackup(){
   try{
     if(P&&P.Filesystem&&P.Share){
       const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});
-      await P.Share.share({title:'Respaldo del Diario de Calorías',files:[r.uri]});return;
+      await P.Share.share({title:'Respaldo del Diario de Calorías',files:[r.uri]});putMeta({lastBackup:Date.now()});render();return;
     }
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;
-    document.body.appendChild(a);a.click();a.remove();toast('Respaldo guardado');
+    document.body.appendChild(a);a.click();a.remove();putMeta({lastBackup:Date.now()});render();toast('Respaldo guardado');
   }catch(e){if(!/cancel/i.test((e&&e.message)||''))toast('No pude crear el respaldo')}
 }
 function restoreBackup(txt){
