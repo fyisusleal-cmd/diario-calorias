@@ -31,8 +31,10 @@ jobs:
       - name: Crear proyecto Android
         run: |
           npx cap add android
-          # Permiso de cámara para fotografiar códigos de barras
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          # Permisos: cámara para escanear y notificaciones para los recordatorios
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          # Ícono propio
+          cp -r icon/res/. android/app/src/main/res/
           npx cap sync android
 
       - name: Usar la llave de firma fija

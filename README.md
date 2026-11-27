@@ -2,9 +2,12 @@
 
 App personal para registrar comidas, calorías, macros, agua y peso. Funciona sin cuenta y guarda los datos en el teléfono.
 
-- Escáner de códigos de barras con la cámara en vivo (o con una foto) y búsqueda en Open Food Facts.
-- Alimentos propios guardados con su código.
-- Respaldo de datos en texto desde la pestaña Perfil.
+- Diario por comidas con calorías, macros, fibra, azúcar y sodio, agua y peso.
+- Calculador de metas: déficit, recomposición, volumen o mantener, con velocidad lenta, normal o rápida, según edad, peso, estatura y esfuerzo diario y semanal.
+- Alimentos propios con favoritos, recientes, recetas y una lista de alimentos comunes de México.
+- Escáner de códigos de barras con la cámara en vivo y búsqueda en Open Food Facts.
+- Copiar comidas de otro día, editar registros, resumen semanal y recordatorios.
+- Respaldo en archivo que se puede guardar o compartir.
 
 ## Instalar en Android
 
