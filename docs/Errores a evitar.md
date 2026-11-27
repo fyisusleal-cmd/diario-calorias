@@ -15,5 +15,12 @@ Volver a [[Inicio]].
 11. **ZXing** se copia de `node_modules` con `npm run web`. Si falta `www/vendor/zxing.min.js`, el escáner en vivo no arranca.
 12. **Sin cuentas ni nube:** no volver a usar APIs de Claude (`db`, `user`). Eso era de la versión de prueba como página.
 
+13. **Al restaurar un respaldo hay que reconstruir `S` completo, con `meta:{}`, `train` y `customEx`.** Una versión dejó `S.meta` sin definir y habría roto las pantallas tras restaurar. Si se agrega un campo al estado, agregarlo también en `restoreBackup()`.
+14. **No usar fórmulas ni umbrales de adultos para menores de 18** (Mifflin, déficits, rangos de IMC). Ver [[Calculador de metas]].
+15. **No inventar valores por defecto del usuario.** Las caminatas no traen minutos ni frecuencia precargados; si falta velocidad o inclinación se usa un valor y se marca "supuesto".
+16. **No calificar el volumen de entrenamiento solo por el número de series.** Las observaciones deben considerar RIR, experiencia, sueño y rendimiento.
+17. **No sacar conclusiones del peso de un solo día:** usar el promedio de 7 días.
+18. Las series del gym se editan en silencio (`gsChange`) para no perder el foco; solo se vuelve a dibujar al agregar o quitar series o ejercicios.
+
 ## Después de cada función o etapa
 Optimizar antes de subir: quitar código muerto, simplificar lo repetido, revisar restos de funciones anteriores, comprobar sintaxis y el flujo principal, y **actualizar estas notas**.

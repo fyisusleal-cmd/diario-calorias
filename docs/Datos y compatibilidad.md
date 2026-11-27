@@ -12,6 +12,8 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 | `cal:day-AAAA-MM-DD` | `{entries:[...], water, weight}` |
 | `cal:settings` | Recordatorios `{meals, water, t1, t2, t3}` |
 | `cal:meta` | `{lastBackup, snooze}` |
+| `cal:train-AAAA-MM-DD` | `{routine, dur, sleep, exs:[{name, pm, sm, sets:[{w, r, rir}]}]}` |
+| `cal:customex` | `{items:[{name, pm, sm}]}` ejercicios propios |
 
 ## Alimento
 `id, name, serving, code, kcal, p, c, f, fib, sug, sod` y opcionales `fav, last (marca de tiempo), aprox, recipe:{servings, ing:[{name,label,...nutrientes}]}`.
@@ -26,8 +28,14 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 - `days`, `dur` (índice), `inten` pasan a `tdays`, `tmin`, `tint`.
 - `act` (factor viejo) ya no se usa.
 
+## Actividades extra del asistente (`profile.extra`)
+`{k, min, n, sp?, gr?}`: `n` son veces por semana. Los perfiles viejos usaban `days`; se leen como `n`. `sp` (km/h) y `gr` (% de inclinación) solo existen en caminatas y si el usuario los indicó.
+
+## Perfil: campos nuevos
+`exp` (0 a 2, experiencia) y `slp` (horas de sueño habituales). El perfil puede existir sin meta (`kcal`): la meta se considera definida solo si hay `kcal`.
+
 ## Respaldo
-Archivo JSON `{v:2, profile, foods, days, settings}`. Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
+Archivo JSON `{v:3, profile, foods, days, settings, train, customEx}` (los de v:2 se restauran igual). Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
 
 ## Reglas
 - Nunca cambiar el nombre de una clave sin migrar.

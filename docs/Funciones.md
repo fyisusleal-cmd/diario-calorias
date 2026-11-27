@@ -26,12 +26,22 @@ Volver a [[Inicio]].
 - Open Food Facts: por porción si trae `serving_quantity`; si no, por 100 g. Sodio en mg (de `sodium_100g` o de `salt_100g` ÷ 2.5).
 - Los códigos se comparan sin ceros a la izquierda (UPC-A contra EAN-13).
 
+## Gym (pestaña nueva)
+- Sesión por día: rutina (Push, Pull, Legs, Otro, Descanso), duración y sueño de la noche anterior.
+- Ejercicios con series: kg, repeticiones y RIR. Biblioteca de 28 ejercicios con músculo principal (series directas) y secundarios (indirectas), y ejercicios propios. Muestra "Última vez" del mismo ejercicio.
+- Resumen de 7 días: sesiones, duración, RIR, sueño, y por músculo series directas, indirectas, efectivas (directas + 0.5 × indirectas), sesiones y descanso promedio entre sesiones (28 días). Solo cuentan series con repeticiones y RIR de 0 a 3.
+- **Observaciones contextuales, no veredictos:** consideran volumen por sesión, RIR, experiencia, descanso entre sesiones, sueño y tendencia del rendimiento. Nunca califican el volumen como bueno o malo solo por el número de series.
+- Progreso por ejercicio: 1RM estimado (Epley con repeticiones + RIR) o mejores repeticiones si es peso corporal, gráfica y cambio contra la sesión anterior.
+- Contexto: experiencia entrenando y horas de sueño habituales (se guardan en el perfil como `exp` y `slp`).
+
 ## Progreso
-- Resumen semanal (promedio de kcal y macros de los días con registro, días registrados, peso y cambio contra la semana anterior).
-- Registro de peso por día, gráfica de peso (últimos 30 registros) y barras de 7 días contra la meta.
+- Resumen semanal con promedio de kcal y macros de los días con registro, y **peso promedio de 7 días** con cambio contra la semana anterior (no se saca conclusión de un solo día).
+- Registro de peso por día. Gráfica con cada registro (línea fina) y promedio móvil de 7 días (línea gruesa).
+- Barras de 7 días contra la meta y tabla de promedios de las últimas 6 semanas (kcal, P, C, G, fibra, peso).
 
 ## Perfil
-- **Asistente de meta en 4 pasos** (Datos, Esfuerzo, Objetivo, Resultado). Ver [[Calculador de metas]].
+- **Asistente de meta en 4 pasos** (Datos, Esfuerzo, Objetivo, Resultado). Ver [[Calculador de metas]]. Para menores de 18 años cambia el comportamiento: sin déficit, con avisos.
+- En Esfuerzo las caminatas y otras actividades se agregan una por una con minutos, veces por semana y, en caminatas, velocidad e inclinación. No hay valores por defecto: lo que no se indica se marca como "supuesto".
 - Ajuste manual de meta.
 - Recordatorios (solo en la app instalada): comidas a 3 horas elegibles y agua cada 2 horas de 10:00 a 20:00.
 - Respaldo en archivo (guardar y restaurar) y aviso si pasan 14 días sin respaldo.
