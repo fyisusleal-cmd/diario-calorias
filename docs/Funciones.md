@@ -26,13 +26,14 @@ Volver a [[Inicio]].
 - Open Food Facts: por porción si trae `serving_quantity`; si no, por 100 g. Sodio en mg (de `sodium_100g` o de `salt_100g` ÷ 2.5).
 - Los códigos se comparan sin ceros a la izquierda (UPC-A contra EAN-13).
 
-## Gym (pestaña nueva)
-- Sesión por día: rutina (Push, Pull, Legs, Otro, Descanso), duración y sueño de la noche anterior.
-- Ejercicios con series: kg, repeticiones y RIR. Biblioteca de 28 ejercicios con músculo principal (series directas) y secundarios (indirectas), y ejercicios propios. Muestra "Última vez" del mismo ejercicio.
-- Resumen de 7 días: sesiones, duración, RIR, sueño, y por músculo series directas, indirectas, efectivas (directas + 0.5 × indirectas), sesiones y descanso promedio entre sesiones (28 días). Solo cuentan series con repeticiones y RIR de 0 a 3.
-- **Observaciones contextuales, no veredictos:** consideran volumen por sesión, RIR, experiencia, descanso entre sesiones, sueño y tendencia del rendimiento. Nunca califican el volumen como bueno o malo solo por el número de series.
-- Progreso por ejercicio: 1RM estimado (Epley con repeticiones + RIR) o mejores repeticiones si es peso corporal, gráfica y cambio contra la sesión anterior.
-- Contexto: experiencia entrenando y horas de sueño habituales (se guardan en el perfil como `exp` y `slp`).
+## Gym (app de rutinas)
+Cinco vistas dentro de la pestaña: Entrenar, Rutinas, Historial, Ejercicios y Stats.
+- **Entrenar:** si hay plan para hoy, "Hoy toca: Pull" con botón de iniciar; otras rutinas y entrenamiento vacío. Entrenamiento en curso con cronómetro, series con **kg, reps, RIR y ✓**, columna "Anterior" (misma serie de la última vez), sugerencia de progresión, calentamiento (tocar el número de serie), insignia **Récord**, temporizador de **descanso** (usa el descanso de cada ejercicio, con −15, +15 y omitir), notas, "Terminar" (calcula la duración), "Reabrir", "Guardar como rutina" y eliminar. Se puede navegar a otros días para registrar entrenamientos pasados (sin cronómetro).
+- **Rutinas:** crear, editar y eliminar rutinas (ejercicios, series, reps mín y máx, descanso, orden). Botón para cargar un ejemplo Push, Pull, Legs. **Plan semanal:** qué rutina toca cada día.
+- **Historial:** últimos 40 entrenamientos con series, volumen, duración y récords. Detalle con Editar, Repetir hoy y Eliminar.
+- **Ejercicios:** biblioteca con búsqueda y filtro por músculo, ejercicios propios, y detalle con mayor peso, mejor 1RM estimado, mejor volumen, gráfica y últimas sesiones.
+- **Stats:** resumen de 7 días por músculo (directas, indirectas, efectivas, sesiones, RIR, descanso), tabla de 8 semanas (sesiones, series, volumen), récords recientes, progreso por ejercicio y contexto (experiencia, sueño). Las observaciones consideran RIR, experiencia, sueño, descanso y rendimiento; nunca califican el volumen solo por el número de series.
+- **Vínculo con las calorías:** en Hoy aparece "Hoy toca…" o el resumen del entrenamiento (series, volumen, minutos y kcal estimadas). En el asistente de metas, paso Esfuerzo, el botón "Usar estos datos" toma días por semana, duración y RIR de los últimos 28 días registrados (mínimo 4 entrenamientos).
 
 ## Progreso
 - Resumen semanal con promedio de kcal y macros de los días con registro, y **peso promedio de 7 días** con cambio contra la semana anterior (no se saca conclusión de un solo día).

@@ -12,7 +12,8 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 | `cal:day-AAAA-MM-DD` | `{entries:[...], water, weight}` |
 | `cal:settings` | Recordatorios `{meals, water, t1, t2, t3}` |
 | `cal:meta` | `{lastBackup, snooze}` |
-| `cal:train-AAAA-MM-DD` | `{routine, dur, sleep, exs:[{name, pm, sm, sets:[{w, r, rir}]}]}` |
+| `cal:train-AAAA-MM-DD` | Un entrenamiento por día: `{name, rid, start, end, dur, sleep, notes, exs:[{name, pm, sm, rest, lo, hi, sets:[{w, r, rir, t, done}]}]}` |
+| `cal:routines` | `{items:[{id, name, exs:[{name, pm, sm, sets, lo, hi, rest}]}], plan:{0..6: id}}` (0 es domingo) |
 | `cal:customex` | `{items:[{name, pm, sm}]}` ejercicios propios |
 
 ## Alimento
@@ -28,6 +29,11 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 - `days`, `dur` (índice), `inten` pasan a `tdays`, `tmin`, `tint`.
 - `act` (factor viejo) ya no se usa.
 
+## Entrenamientos: compatibilidad
+- Los de la versión 1.0.8 tienen `routine` (push, pull, legs, otro) y sets sin `t` ni `done`. Se leen sin problema: `wName()` usa `name` o, si falta, `routine`.
+- `t:'w'` es calentamiento y no cuenta en volumen, series efectivas ni récords. `start` sin `end` es un entrenamiento en curso (solo hoy).
+- Un récord es una serie con 1RM estimado mayor que todas las anteriores del mismo ejercicio (por nombre) en fechas anteriores.
+
 ## Actividades extra del asistente (`profile.extra`)
 `{k, min, n, sp?, gr?}`: `n` son veces por semana. Los perfiles viejos usaban `days`; se leen como `n`. `sp` (km/h) y `gr` (% de inclinación) solo existen en caminatas y si el usuario los indicó.
 
@@ -35,7 +41,7 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 `exp` (0 a 2, experiencia) y `slp` (horas de sueño habituales). El perfil puede existir sin meta (`kcal`): la meta se considera definida solo si hay `kcal`.
 
 ## Respaldo
-Archivo JSON `{v:3, profile, foods, days, settings, train, customEx}` (los de v:2 se restauran igual). Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
+Archivo JSON `{v:4, profile, foods, days, settings, train, customEx, routines}` (los de v:2 y v:3 se restauran igual). Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
 
 ## Reglas
 - Nunca cambiar el nombre de una clave sin migrar.

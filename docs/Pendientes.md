@@ -7,6 +7,8 @@ Volver a [[Inicio]].
 - Historial por alimento.
 - Cardio extra con intensidad variable por día (hoy las actividades son fijas por semana).
 - Cálculo con porcentaje de grasa corporal (Katch-McArdle) si el usuario lo conoce.
-- Plantillas de rutina Push, Pull y Legs para precargar ejercicios.
+- Notificación al terminar el descanso con la app en segundo plano.
+- Superseries y notas por ejercicio.
+- Metas de calorías distintas en días de entreno y de descanso.
 - Volumen por grupo muscular en gráfica semanal.
 - Probar en teléfono real: recordatorios, compartir el respaldo, descarga de actualización.

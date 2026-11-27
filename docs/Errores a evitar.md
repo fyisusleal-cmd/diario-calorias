@@ -24,5 +24,9 @@ Volver a [[Inicio]].
 
 19. **No dar por buena la firma sin comprobarla.** Se afirmó que las actualizaciones se instalaban encima, pero cada APK iba con una llave distinta. Comprobar siempre con `keytool -printcert -jarfile app.apk` que el SHA256 coincide con `signing/debug.keystore`. El flujo ya lo verifica.
 
+20. **Gym:** las series se editan en silencio (`gsChange`); acciones como ✓, calentamiento o agregar serie sí vuelven a dibujar. Los temporizadores usan `setInterval` y solo actualizan `#wk-timer` y `#rest-t`, nunca llaman a `render()`.
+21. El nombre del ejercicio es la clave del historial y de los récords. Renombrar un ejercicio propio separa su historial.
+22. Al agregar estado nuevo (como `routines`), incluirlo en `S`, `loadAll`, el respaldo y `restoreBackup`.
+
 ## Después de cada función o etapa
 Optimizar antes de subir: quitar código muerto, simplificar lo repetido, revisar restos de funciones anteriores, comprobar sintaxis y el flujo principal, y **actualizar estas notas**.
