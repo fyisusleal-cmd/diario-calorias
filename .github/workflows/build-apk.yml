@@ -43,13 +43,19 @@ jobs:
           npx cap sync android
 
       - name: Usar la llave de firma fija
-        run: |
-          mkdir -p ~/.android
-          cp signing/debug.keystore ~/.android/debug.keystore
+        run: python3 scripts/fijar-firma.py
 
       - name: Compilar APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
+
+      - name: Verificar que el APK lleve la firma fija
+        run: |
+          A=$(keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep 'SHA256:' | head -1 | awk '{print $2}')
+          K=$(keytool -list -v -keystore signing/debug.keystore -storepass android 2>/dev/null | grep 'SHA256:' | head -1 | awk '{print $2}')
+          echo "Firma del APK:   $A"
+          echo "Firma esperada:  $K"
+          test -n "$A" && test "$A" = "$K"
 
       - name: Guardar APK como archivo del flujo
         uses: actions/upload-artifact@v4

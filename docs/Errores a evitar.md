@@ -22,5 +22,7 @@ Volver a [[Inicio]].
 17. **No sacar conclusiones del peso de un solo día:** usar el promedio de 7 días.
 18. Las series del gym se editan en silencio (`gsChange`) para no perder el foco; solo se vuelve a dibujar al agregar o quitar series o ejercicios.
 
+19. **No dar por buena la firma sin comprobarla.** Se afirmó que las actualizaciones se instalaban encima, pero cada APK iba con una llave distinta. Comprobar siempre con `keytool -printcert -jarfile app.apk` que el SHA256 coincide con `signing/debug.keystore`. El flujo ya lo verifica.
+
 ## Después de cada función o etapa
 Optimizar antes de subir: quitar código muerto, simplificar lo repetido, revisar restos de funciones anteriores, comprobar sintaxis y el flujo principal, y **actualizar estas notas**.
