@@ -1,0 +1,63 @@
+name: Crear APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias
+        run: |
+          npm install --no-audit --no-fund
+          npm run web
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          # Permiso de cámara para fotografiar códigos de barras
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Usar la llave de firma fija
+        run: |
+          mkdir -p ~/.android
+          cp signing/debug.keystore ~/.android/debug.keystore
+
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Guardar APK como archivo del flujo
+        uses: actions/upload-artifact@v4
+        with:
+          name: diario-calorias-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar versión
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk diario-calorias.apk
+          gh release create "$TAG" diario-calorias.apk \
+            --target "$GITHUB_SHA" \
+            --title "Versión $TAG" \
+            --notes "Instala el archivo diario-calorias.apk en tu teléfono Android."

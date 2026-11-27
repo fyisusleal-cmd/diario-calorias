@@ -1,0 +1,6 @@
+{
+  "appId": "com.diariocalorias.app",
+  "appName": "Diario de Calorías",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
