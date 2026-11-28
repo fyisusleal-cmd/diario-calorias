@@ -13,7 +13,8 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 | `cal:settings` | Recordatorios `{meals, water, t1, t2, t3}` |
 | `cal:meta` | `{lastBackup, snooze}` |
 | `cal:train-AAAA-MM-DD` | Un entrenamiento por día: `{name, rid, start, end, dur, sleep, notes, exs:[{name, pm, sm, rest, lo, hi, sets:[{w, r, rir, t, done}]}]}` |
-| `cal:routines` | `{items:[{id, name, exs:[{name, pm, sm, sets, lo, hi, rest}]}], plan:{0..6: id}}` (0 es domingo) |
+| `cal:routines` | `{items:[{id, name, exs:[{name, pm, sm, lastre, ss, sets, lo, hi, rest}]}], plan:{0..6: id}, setup:true}` (0 es domingo; `setup` indica que ya se hizo la configuración inicial) |
+| `cal:favex` | `{items:[nombres de ejercicios favoritos]}` |
 | `cal:customex` | `{items:[{name, pm, sm}]}` ejercicios propios |
 
 ## Alimento
@@ -29,6 +30,12 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 - `days`, `dur` (índice), `inten` pasan a `tdays`, `tmin`, `tint`.
 - `act` (factor viejo) ya no se usa.
 
+## Ejercicios
+- El nombre del ejercicio se arma con el constructor (movimiento, equipo y detalles) y es la clave del historial, los récords y los favoritos.
+- Los nombres de versiones anteriores se tratan como el ejercicio equivalente nuevo con la tabla `ALIAS` y la función `cn()`. **No quitar `ALIAS`.** Si se renombra un movimiento de `MOVES`, agregar un alias.
+- `lastre:true` en el ejercicio indica que el peso anotado es lastre extra; el cálculo suma el peso corporal (perfil o último peso registrado).
+- Series: `t` es el tipo (`''` normal, `w`, `top`, `back`, `drop`, `fail`, `rp`) y `done` indica si se marcó ✓. `ss:true` en un ejercicio lo enlaza con el siguiente (superserie).
+
 ## Entrenamientos: compatibilidad
 - Los de la versión 1.0.8 tienen `routine` (push, pull, legs, otro) y sets sin `t` ni `done`. Se leen sin problema: `wName()` usa `name` o, si falta, `routine`.
 - `t:'w'` es calentamiento y no cuenta en volumen, series efectivas ni récords. `start` sin `end` es un entrenamiento en curso (solo hoy).
@@ -41,7 +48,7 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 `exp` (0 a 2, experiencia) y `slp` (horas de sueño habituales). El perfil puede existir sin meta (`kcal`): la meta se considera definida solo si hay `kcal`.
 
 ## Respaldo
-Archivo JSON `{v:4, profile, foods, days, settings, train, customEx, routines}` (los de v:2 y v:3 se restauran igual). Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
+Archivo JSON `{v:4, profile, foods, days, settings, train, customEx, favEx, routines}` (los de v:2 y v:3 se restauran igual). Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
 
 ## Reglas
 - Nunca cambiar el nombre de una clave sin migrar.

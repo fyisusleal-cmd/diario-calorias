@@ -8,7 +8,8 @@ Volver a [[Inicio]].
 - Cardio extra con intensidad variable por día (hoy las actividades son fijas por semana).
 - Cálculo con porcentaje de grasa corporal (Katch-McArdle) si el usuario lo conoce.
 - Notificación al terminar el descanso con la app en segundo plano.
-- Superseries y notas por ejercicio.
+- Notas por ejercicio.
+- Más variantes de movimientos si el usuario lo pide (el constructor admite agregarlas).
 - Metas de calorías distintas en días de entreno y de descanso.
 - Volumen por grupo muscular en gráfica semanal.
 - Probar en teléfono real: recordatorios, compartir el respaldo, descarga de actualización.

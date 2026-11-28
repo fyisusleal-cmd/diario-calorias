@@ -28,5 +28,10 @@ Volver a [[Inicio]].
 21. El nombre del ejercicio es la clave del historial y de los récords. Renombrar un ejercicio propio separa su historial.
 22. Al agregar estado nuevo (como `routines`), incluirlo en `S`, `loadAll`, el respaldo y `restoreBackup`.
 
+23. **Gym tranquilo:** no agregar controles a la vista principal. Lo avanzado va en ⋯, en menús plegables o en hojas. Ver la regla en `CLAUDE.md`.
+24. **Constructor de ejercicios:** no volver a una lista fija. Cualquier ejercicio nuevo se agrega como movimiento en `MOVES` con sus equipos y detalles. Si un movimiento ya incluye el equipo en su nombre (por ejemplo "Remo en polea"), usar `plain:true` para evitar "con polea" repetido.
+25. Al guardar la configuración semanal hay que poner `gsetup=null` **antes** de `putRoutines`, porque ese método vuelve a dibujar y mostraría otra vez el formulario.
+26. Los ejercicios de la biblioteca guardan su músculo (`pm`, `sm`) dentro de cada registro: así el historial se entiende aunque cambie la biblioteca.
+
 ## Después de cada función o etapa
 Optimizar antes de subir: quitar código muerto, simplificar lo repetido, revisar restos de funciones anteriores, comprobar sintaxis y el flujo principal, y **actualizar estas notas**.
