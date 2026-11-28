@@ -33,5 +33,11 @@ Volver a [[Inicio]].
 25. Al guardar la configuración semanal hay que poner `gsetup=null` **antes** de `putRoutines`, porque ese método vuelve a dibujar y mostraría otra vez el formulario.
 26. Los ejercicios de la biblioteca guardan su músculo (`pm`, `sm`) dentro de cada registro: así el historial se entiende aunque cambie la biblioteca.
 
+27. **Alimentos base y micronutrientes:** son promedios de tablas (USDA y similares) escritos a mano en `BASE_TXT`. Cada línea debe tener exactamente 21 campos y las calorías deben ser coherentes con los macros (4 P + 4 C + 9 G). Validar con un script al agregar alimentos. Siempre decir en pantalla que son valores promedio.
+28. Un registro con `bn` se edita en **gramos** y se recalcula desde `BASE`; un registro sin `bn` se edita en porciones. Al editar hay que reescalar también `mi`.
+29. **Meta por tipo de día:** el promedio semanal debe quedar igual a la meta base. Con `T` días de entreno, `D` la diferencia, entreno = base + D·(7−T)/7 y descanso = base − D·T/7. No repartir el exceso solo en los días de descanso (con 6 días de entreno daba un recorte enorme).
+30. Para que escribir en la búsqueda no pierda el foco, las listas se actualizan por separado (`#flist`, `#di-box`, `#bf-list`) y no con `renderSheet()`.
+31. Los controles dentro de `label.f` heredaban el color gris: mantener la regla `label.f input … {color:var(--ink)}`.
+
 ## Después de cada función o etapa
 Optimizar antes de subir: quitar código muerto, simplificar lo repetido, revisar restos de funciones anteriores, comprobar sintaxis y el flujo principal, y **actualizar estas notas**.

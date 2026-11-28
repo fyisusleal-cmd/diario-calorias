@@ -15,10 +15,16 @@ Volver a [[Inicio]].
 - Tarjetas condicionales: meta no definida, actualización disponible, respaldo atrasado.
 
 ## Alimentos
-- Alimentos propios: nombre, porción, código de barras, kcal, P, C, G, fibra, azúcar, sodio.
-- Favoritos con estrella. Etiqueta "Receta" y "Aprox.".
-- **Recetas:** ingredientes guardados (con porciones) o a mano; se guarda por porción (total ÷ porciones que rinde) y conserva la lista para editarla.
-- **Alimentos comunes:** 44 alimentos de México, valores promedio aproximados, marcados `aprox`. Los que ya existen por nombre se deshabilitan.
+- **Alimentos base incluidos (128):** carnes y pescados, huevo y lácteos, frutas, verduras, cereales y pan, leguminosas, grasas y semillas, bebidas y otros. Cada uno trae calorías, proteína, carbohidratos, grasa, fibra, azúcar, sodio y 9 micronutrientes (calcio, hierro, potasio, magnesio, zinc, vitaminas C, A, B12 y D), por cada 100 g. **No hay que capturar nada**: eliges la cantidad.
+- **Cantidad en gramos, kilos o piezas** (piezas cuando el alimento es contable, como huevo, tortilla o plátano), con atajos de porción típica, 100, 200 y 250 g y vista previa de calorías, macros y micronutrientes.
+- **Registro rápido:** en "+ Agregar" se busca por nombre (sin acentos) o se navega por categoría. El botón **+** agrega la porción típica sin cerrar la hoja ("Listo (n)" para terminar). La estrella marca favoritos, y los favoritos y más usados salen primero.
+- **Platillos:** lo único nuevo que se crea. Se arma con ingredientes de la base (gramos, kilos o piezas de cada uno) o a mano, y rinde N porciones. Guarda calorías, macros y micronutrientes por porción.
+- **Alimentos de etiqueta:** productos con código de barras se guardan aparte (por escaneo, búsqueda en internet o captura).
+- **Comidas guardadas:** "Guardar como comida" en cada comida del día; se agregan después con un toque desde "+ Agregar".
+- Búsqueda de productos por nombre en internet (Open Food Facts, con prioridad a México) cuando no está en la base.
+
+## Sugerencias por comida
+Cada comida tiene un menú plegable "Sugerencia": **hora sugerida** (desayuno 7:00 a 9:30, comida 13:00 a 15:30, cena 3.5 a 2 h antes de dormir según tu hora de dormir en Perfil), **tipo de comida**, y lo que va faltando según lo registrado: proteína (con un ejemplo en gramos), fibra, grasas buenas y carbohidratos, con botones de las mejores fuentes (los que más usas primero). En la cena avisa de cafeína, alcohol, mucha azúcar, cena muy grande o grasosa y si la registraste cerca de la hora de dormir, y siempre recuerda qué evitar antes de dormir.
 
 ## Código de barras
 - Cámara en vivo con ZXing (`getUserMedia`), con botón "Elegir foto" como alternativa.
@@ -38,7 +44,13 @@ Tres vistas: **Hoy**, **Rutinas** y **Progreso**. Diseño tranquilo: lo avanzado
 - **Progreso (menús plegables):** Historial (ver, editar, repetir hoy, eliminar), Mis ejercicios, Récords recientes, Volumen por músculo de 7 días con observaciones contextuales, Semanas, Progreso por ejercicio y Tu contexto (experiencia y sueño).
 - **Vínculo con las calorías:** en Hoy aparece "Hoy toca…" o el resumen del entrenamiento con kcal estimadas. En el asistente de metas, el botón "Usar estos datos" toma días por semana, duración y RIR de los últimos 28 días.
 
+## Hoy: meta por tipo de día y micronutrientes
+- Opcional en Perfil: la meta de calorías cambia entre días de entreno y de descanso (según el plan semanal del Gym). El promedio semanal se mantiene y la diferencia va en carbohidratos. Para menores de 18 solo se permite la opción suave.
+- Menú "Micronutrientes del día": totales contra una referencia general por edad y sexo.
+- Cada comida muestra calorías y proteína.
+
 ## Progreso
+- "Reparto del día": promedio de calorías y proteína por comida en 7 días, con observaciones sobre la distribución de la proteína.
 - Resumen semanal con promedio de kcal y macros de los días con registro, y **peso promedio de 7 días** con cambio contra la semana anterior (no se saca conclusión de un solo día).
 - Registro de peso por día. Gráfica con cada registro (línea fina) y promedio móvil de 7 días (línea gruesa).
 - Barras de 7 días contra la meta y tabla de promedios de las últimas 6 semanas (kcal, P, C, G, fibra, peso).

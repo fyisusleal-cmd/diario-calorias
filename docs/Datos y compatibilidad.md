@@ -30,6 +30,13 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 - `days`, `dur` (índice), `inten` pasan a `tdays`, `tmin`, `tint`.
 - `act` (factor viejo) ya no se usa.
 
+## Alimentos y platillos
+- Los **alimentos base** viven en el código (`BASE_TXT`, valores por 100 g), no en el teléfono. La clave es el nombre; **no renombrar** alimentos base sin dejar una equivalencia, porque los registros guardan `bn` (nombre base) y `g` (gramos).
+- Registro de alimento base: `{name, sv:'150 g', q:1, bn, g, kcal, p, c, f, fib, sug, sod, mi:{ca,fe,k,mg,zn,vc,va,b12,vd}, at:'HH:MM'}`. `mi` (micronutrientes) es opcional: los registros viejos o manuales no lo tienen. `at` es la hora de registro (solo si se registra hoy).
+- Platillo: alimento con `recipe:{servings, ing:[{name,label,g,bn,...nutrientes, mi}]}` y `mi` por porción. Los platillos viejos (receta) se siguen leyendo.
+- `cal:combos`: `{items:[{id,name,items:[registros sin id ni comida]}]}`. `cal:fooduse`: `{fav:[nombres], n:{nombre:usos}}`.
+- Perfil: `dayMode` (0, 5, 10 o 15, diferencia entre días de entreno y descanso como % de la meta). Ajustes: `sleep` ('HH:MM').
+
 ## Ejercicios
 - El nombre del ejercicio se arma con el constructor (movimiento, equipo y detalles) y es la clave del historial, los récords y los favoritos.
 - Los nombres de versiones anteriores se tratan como el ejercicio equivalente nuevo con la tabla `ALIAS` y la función `cn()`. **No quitar `ALIAS`.** Si se renombra un movimiento de `MOVES`, agregar un alias.
@@ -48,7 +55,7 @@ Todo se guarda en `localStorage` con el prefijo `cal:`. **Una actualización con
 `exp` (0 a 2, experiencia) y `slp` (horas de sueño habituales). El perfil puede existir sin meta (`kcal`): la meta se considera definida solo si hay `kcal`.
 
 ## Respaldo
-Archivo JSON `{v:4, profile, foods, days, settings, train, customEx, favEx, routines}` (los de v:2 y v:3 se restauran igual). Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
+Archivo JSON `{v:4, profile, foods, days, settings, train, customEx, favEx, combos, foodUse, routines}` (los de v:2 y v:3 se restauran igual). Restaurar **borra** todas las claves `cal:` antes de cargar. `meta` no se respalda a propósito.
 
 ## Reglas
 - Nunca cambiar el nombre de una clave sin migrar.
